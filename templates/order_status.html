@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+
+{% block title %}Order Status - PhotoCopy Delivery Service{% endblock %}
+
+{% block content %}
+<div class="order-status-container">
+    <div class="status-header">
+        <h1><i class="fas fa-receipt"></i> Order Status</h1>
+        <p>Your order has been successfully submitted. Here are the details:</p>
+    </div>
+
+    <div class="order-card">
+        <div class="order-header">
+            <div class="order-id">
+                <h2>Order #{{ order.id }}</h2>
+                <span class="status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+            </div>
+            <div class="order-date">
+                <i class="fas fa-calendar"></i>
+                <span>{{ order.created_at.split('T')[0] }}</span>
+            </div>
+        </div>
+
+        <div class="order-details">
+            <div class="detail-section">
+                <h3><i class="fas fa-file"></i> Document Information</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>File Name:</label>
+                        <span>{{ order.filename }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Number of Copies:</label>
+                        <span>{{ order.copies }}</span>
+                    </div>
+                    {% if order.special_instructions %}
+                    <div class="detail-item full-width">
+                        <label>Special Instructions:</label>
+                        <span>{{ order.special_instructions }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3><i class="fas fa-user"></i> Customer Information</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Name:</label>
+                        <span>{{ order.customer_name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Email:</label>
+                        <span>{{ order.customer_email }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Phone:</label>
+                        <span>{{ order.customer_phone }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3><i class="fas fa-map-marker-alt"></i> Delivery Address</h3>
+                <div class="detail-grid">
+                    <div class="detail-item full-width">
+                        <label>Address:</label>
+                        <span>{{ order.delivery_address }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>City:</label>
+                        <span>{{ order.city }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Postal Code:</label>
+                        <span>{{ order.postal_code }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3><i class="fas fa-info-circle"></i> Order Status</h3>
+                <div class="status-timeline">
+                    <div class="timeline-item completed">
+                        <div class="timeline-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Order Submitted</h4>
+                            <p>Your order has been received and is being processed</p>
+                            <span class="timeline-date">{{ order.created_at.split('T')[0] }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item {{ 'completed' if order.status != 'pending' else 'pending' }}">
+                        <div class="timeline-icon">
+                            <i class="fas fa-print"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Printing</h4>
+                            <p>Document is being printed according to your specifications</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item {{ 'completed' if order.status == 'delivered' else 'pending' }}">
+                        <div class="timeline-icon">
+                            <i class="fas fa-shipping-fast"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Out for Delivery</h4>
+                            <p>Your photocopies are on their way to your address</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item {{ 'completed' if order.status == 'delivered' else 'pending' }}">
+                        <div class="timeline-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Delivered</h4>
+                            <p>Your order has been successfully delivered</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="order-actions">
+            <a href="{{ url_for('track_order') }}" class="btn">
+                <i class="fas fa-search"></i> Track Another Order
+            </a>
+            <a href="{{ url_for('upload_document') }}" class="btn btn-secondary">
+                <i class="fas fa-plus"></i> Place New Order
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                <i class="fas fa-home"></i> Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.order-status-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.status-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: white;
+}
+
+.status-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.status-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.order-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e1e5e9;
+}
+
+.order-id h2 {
+    color: #667eea;
+    margin-bottom: 0.5rem;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-processing {
+    background: #cce5ff;
+    color: #004085;
+}
+
+.status-delivered {
+    background: #d4edda;
+    color: #155724;
+}
+
+.order-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.detail-section {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.detail-section:last-of-type {
+    border-bottom: none;
+}
+
+.detail-section h3 {
+    color: #667eea;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.detail-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.detail-item label {
+    font-weight: 600;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.detail-item span {
+    color: #333;
+    font-size: 1rem;
+}
+
+.status-timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.status-timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e1e5e9;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    position: absolute;
+    left: -1rem;
+    background: white;
+    border: 2px solid #e1e5e9;
+    z-index: 1;
+}
+
+.timeline-item.completed .timeline-icon {
+    background: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.timeline-item.pending .timeline-icon {
+    background: #6c757d;
+    color: white;
+    border-color: #6c757d;
+}
+
+.timeline-content h4 {
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.timeline-content p {
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+
+.timeline-date {
+    font-size: 0.8rem;
+    color: #999;
+}
+
+.order-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .order-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .order-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .order-card {
+        padding: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block title %}All Orders - PhotoCopy Delivery Service{% endblock %}
+
+{% block content %}
+<div class="orders-container">
+    <div class="orders-header">
+        <h1><i class="fas fa-list"></i> All Orders</h1>
+        <p>View and manage all photocopy orders</p>
+    </div>
+
+    {% if orders %}
+        <div class="orders-grid">
+            {% for order in orders.values() %}
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-id">
+                        <h3>Order #{{ order.id }}</h3>
+                        <span class="status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+                    </div>
+                    <div class="order-date">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ order.created_at.split('T')[0] }}</span>
+                    </div>
+                </div>
+                
+                <div class="order-content">
+                    <div class="order-info">
+                        <div class="info-row">
+                            <label>Document:</label>
+                            <span>{{ order.filename }}</span>
+                        </div>
+                        <div class="info-row">
+                            <label>Customer:</label>
+                            <span>{{ order.customer_name }}</span>
+                        </div>
+                        <div class="info-row">
+                            <label>Email:</label>
+                            <span>{{ order.customer_email }}</span>
+                        </div>
+                        <div class="info-row">
+                            <label>Phone:</label>
+                            <span>{{ order.customer_phone }}</span>
+                        </div>
+                        <div class="info-row">
+                            <label>Copies:</label>
+                            <span>{{ order.copies }}</span>
+                        </div>
+                        <div class="info-row">
+                            <label>Address:</label>
+                            <span>{{ order.delivery_address }}, {{ order.city }} {{ order.postal_code }}</span>
+                        </div>
+                        {% if order.special_instructions %}
+                        <div class="info-row">
+                            <label>Instructions:</label>
+                            <span>{{ order.special_instructions }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="order-actions">
+                    <a href="{{ url_for('order_status', order_id=order.id) }}" class="btn">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                    <button class="btn btn-secondary update-status-btn" data-order-id="{{ order.id }}">
+                        <i class="fas fa-edit"></i> Update Status
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-orders">
+            <i class="fas fa-inbox"></i>
+            <h3>No Orders Yet</h3>
+            <p>There are no orders in the system. Orders will appear here once customers start placing them.</p>
+            <a href="{{ url_for('upload_document') }}" class="btn">
+                <i class="fas fa-plus"></i> Create Test Order
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Status Update Modal -->
+<div id="statusModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Update Order Status</h3>
+            <span class="close">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="statusForm">
+                <input type="hidden" id="modalOrderId" name="order_id">
+                <div class="form-group">
+                    <label for="newStatus">New Status:</label>
+                    <select id="newStatus" name="new_status" required>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="printing">Printing</option>
+                        <option value="shipping">Out for Delivery</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="statusNotes">Notes (Optional):</label>
+                    <textarea id="statusNotes" name="status_notes" rows="3" placeholder="Add any notes about this status update..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn">Update Status</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.orders-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.orders-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: white;
+}
+
+.orders-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.orders-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.orders-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2rem;
+}
+
+.order-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.order-id h3 {
+    color: #667eea;
+    margin-bottom: 0.5rem;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-weight: 500;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-processing {
+    background: #cce5ff;
+    color: #004085;
+}
+
+.status-printing {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-shipping {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-delivered {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.order-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.order-content {
+    margin-bottom: 1.5rem;
+}
+
+.order-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.info-row label {
+    font-weight: 600;
+    color: #555;
+    min-width: 80px;
+    font-size: 0.9rem;
+}
+
+.info-row span {
+    color: #333;
+    flex: 1;
+}
+
+.order-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.order-actions .btn {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+}
+
+.no-orders {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 3rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.no-orders i {
+    font-size: 4rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+}
+
+.no-orders h3 {
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.no-orders p {
+    color: #666;
+    margin-bottom: 2rem;
+}
+
+/* Modal Styles */
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: white;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+    background: #667eea;
+    color: white;
+    padding: 1.5rem;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+}
+
+.close {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    opacity: 0.7;
+}
+
+.modal-body {
+    padding: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #333;
+}
+
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e1e5e9;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+    .orders-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .order-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .order-actions {
+        flex-direction: column;
+    }
+    
+    .info-row {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .info-row label {
+        min-width: auto;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 10% auto;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('statusModal');
+    const closeBtn = document.querySelector('.close');
+    const updateStatusBtns = document.querySelectorAll('.update-status-btn');
+    const statusForm = document.getElementById('statusForm');
+
+    // Open modal when update status button is clicked
+    updateStatusBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const orderId = this.getAttribute('data-order-id');
+            document.getElementById('modalOrderId').value = orderId;
+            modal.style.display = 'block';
+        });
+    });
+
+    // Close modal when X is clicked
+    closeBtn.addEventListener('click', function() {
+        modal.style.display = 'none';
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', function(event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+
+    // Handle status form submission
+    statusForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const orderId = document.getElementById('modalOrderId').value;
+        const newStatus = document.getElementById('newStatus').value;
+        const notes = document.getElementById('statusNotes').value;
+        
+        // Here you would typically send this to your backend
+        // For now, we'll just show a success message and close the modal
+        alert(`Status updated for Order #${orderId} to: ${newStatus}`);
+        modal.style.display = 'none';
+        
+        // Refresh the page to show updated status
+        location.reload();
+    });
+});
+
+function closeModal() {
+    document.getElementById('statusModal').style.display = 'none';
+}
+</script>
+{% endblock %}

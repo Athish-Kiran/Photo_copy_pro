@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Track Order - PhotoCopy Delivery Service{% endblock %}
+
+{% block content %}
+<div class="track-container">
+    <div class="track-header">
+        <h1><i class="fas fa-search"></i> Track Your Order</h1>
+        <p>Enter your order ID to check the status of your photocopy order</p>
+    </div>
+
+    <div class="track-form-card">
+        <form id="trackForm" class="track-form">
+            <div class="form-group">
+                <label for="order_id">Order ID *</label>
+                <div class="input-group">
+                    <input type="text" id="order_id" name="order_id" placeholder="Enter your order ID (e.g., ABC12345)" required>
+                    <button type="submit" class="btn">
+                        <i class="fas fa-search"></i> Track
+                    </button>
+                </div>
+                <small>You can find your order ID in the confirmation email or on your order receipt</small>
+            </div>
+        </form>
+    </div>
+
+    <div id="orderResult" class="order-result" style="display: none;">
+        <!-- Order details will be populated here -->
+    </div>
+
+    <div class="help-section">
+        <h3><i class="fas fa-question-circle"></i> Need Help?</h3>
+        <div class="help-grid">
+            <div class="help-item">
+                <i class="fas fa-envelope"></i>
+                <h4>Contact Support</h4>
+                <p>Email us at support@photocopypro.com for assistance</p>
+            </div>
+            <div class="help-item">
+                <i class="fas fa-phone"></i>
+                <h4>Call Us</h4>
+                <p>Call our customer service at +1 (555) 123-4567</p>
+            </div>
+            <div class="help-item">
+                <i class="fas fa-clock"></i>
+                <h4>Business Hours</h4>
+                <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.track-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.track-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: white;
+}
+
+.track-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.track-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.track-form-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.track-form {
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #333;
+    text-align: left;
+}
+
+.input-group {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.input-group input {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #e1e5e9;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.input-group .btn {
+    white-space: nowrap;
+}
+
+.form-group small {
+    color: #666;
+    font-size: 0.9rem;
+    text-align: left;
+    display: block;
+}
+
+.order-result {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.order-not-found {
+    text-align: center;
+    color: #721c24;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 10px;
+    padding: 2rem;
+}
+
+.order-not-found i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.order-not-found h3 {
+    margin-bottom: 1rem;
+}
+
+.help-section {
+    text-align: center;
+    color: white;
+}
+
+.help-section h3 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.help-item {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 2rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.help-item i {
+    font-size: 2.5rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+}
+
+.help-item h4 {
+    margin-bottom: 1rem;
+    color: white;
+}
+
+.help-item p {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 768px) {
+    .input-group {
+        flex-direction: column;
+    }
+    
+    .help-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .track-form-card,
+    .order-result {
+        padding: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const trackForm = document.getElementById('trackForm');
+    const orderResult = document.getElementById('orderResult');
+
+    trackForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const orderId = document.getElementById('order_id').value.trim();
+        if (!orderId) {
+            alert('Please enter an order ID');
+            return;
+        }
+
+        // Show loading state
+        orderResult.style.display = 'block';
+        orderResult.innerHTML = `
+            <div style="text-align: center; padding: 2rem;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #667eea;"></i>
+                <p>Searching for your order...</p>
+            </div>
+        `;
+
+        // Fetch order details
+        fetch(`/api/track/${orderId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    orderResult.innerHTML = `
+                        <div class="order-not-found">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Order Not Found</h3>
+                            <p>We couldn't find an order with ID: <strong>${orderId}</strong></p>
+                            <p>Please check your order ID and try again, or contact our support team for assistance.</p>
+                        </div>
+                    `;
+                } else {
+                    // Display order details
+                    orderResult.innerHTML = `
+                        <div class="order-details">
+                            <div class="order-header">
+                                <h2>Order #${data.id}</h2>
+                                <span class="status-badge status-${data.status}">${data.status}</span>
+                            </div>
+                            <div class="order-info">
+                                <p><strong>Document:</strong> ${data.filename}</p>
+                                <p><strong>Customer:</strong> ${data.customer_name}</p>
+                                <p><strong>Status:</strong> ${data.status}</p>
+                                <p><strong>Created:</strong> ${new Date(data.created_at).toLocaleDateString()}</p>
+                            </div>
+                            <div class="order-actions">
+                                <a href="/order/${data.id}" class="btn">View Full Details</a>
+                            </div>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                orderResult.innerHTML = `
+                    <div class="order-not-found">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error</h3>
+                        <p>An error occurred while searching for your order. Please try again.</p>
+                    </div>
+                `;
+            });
+    });
+});
+</script>
+{% endblock %}
